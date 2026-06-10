@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Management - Admin Dashboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-gradient: radial-gradient(circle at 50% 50%, #fefcfb 0%, #f7efe9 100%);
+      --glass-bg: rgba(255, 255, 255, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.7);
+      --glass-highlight: rgba(255, 255, 255, 0.9);
+      --primary: #d97706; /* Warm Amber */
+      --primary-glow: rgba(217, 119, 6, 0.2);
+      --accent-orange: #f97316; /* Coral Orange */
+      --accent-warm: #db2777; /* Warm Rose */
+      --text-main: #3a322c; /* Warm Espresso */
+      --text-muted: #8b7d72; /* Warm Taupe */
+      --success: #15803d; /* Forest Green */
+      --success-glow: rgba(21, 128, 61, 0.15);
+      --error: #b91c1c; /* Crimson Red */
+      --error-glow: rgba(185, 28, 28, 0.15);
+      --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 24px;
+      position: relative;
+    }
+
+    /* Floating Orbs Background */
+    .bg-glow-orbs {
+      position: fixed;
+      top: -10%;
+      left: -10%;
+      width: 120vw;
+      height: 120vh;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.18;
+      animation: floatOrb 25s infinite alternate ease-in-out;
+    }
+
+    .orb-1 {
+      top: 10%;
+      left: 10%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(253, 186, 116, 0.6) 0%, rgba(253, 186, 116, 0) 70%);
+      animation-duration: 22s;
+    }
+
+    .orb-2 {
+      bottom: 10%;
+      right: 10%;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(254, 205, 211, 0.7) 0%, rgba(254, 205, 211, 0) 70%);
+      animation-duration: 30s;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      top: 40%;
+      left: 45%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.6) 0%, rgba(254, 240, 138, 0) 70%);
+      animation-duration: 26s;
+      animation-delay: -10s;
+    }
+
+    @keyframes floatOrb {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+      50% {
+        transform: translate(60px, 40px) scale(1.1);
+      }
+      100% {
+        transform: translate(-30px, 80px) scale(0.95);
+      }
+    }
+
+    /* Main Dashboard Layout Container */
+    .dashboard-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Premium Glass Header */
+    header {
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 20px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 32px 0 rgba(139, 92, 26, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -50%;
+      width: 200%;
+      height: 100%;
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.1) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-25deg);
+      animation: shine 8s infinite linear;
+    }
+
+    @keyframes shine {
+      0% { transform: translate(-30%, 0) skewX(-25deg); }
+      100% { transform: translate(30%, 0) skewX(-25deg); }
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--text-main) 30%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .system-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.6);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: 1px solid rgba(220, 200, 190, 0.2);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(21, 128, 61, 0.4);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.4); }
+      70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(21, 128, 61, 0); }
+      100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(21, 128, 61, 0); }
+    }
+
+    /* Two-column layout */
+    .page-layout {
+      display: flex;
+      gap: 24px;
+    }
+
+    /* Panels */
+    .left-panel, .right-panel {
+      background: rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 8px 32px 0 rgba(139, 92, 26, 0.06);
+      transition: var(--transition-smooth);
+    }
+
+    .left-panel:hover, .right-panel:hover {
+      border-color: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 16px 40px 0 rgba(139, 92, 26, 0.1);
+    }
+
+    .left-panel {
+      flex: 1;
+      overflow-x: auto;
+    }
+
+    .right-panel {
+      width: 380px;
+      flex-shrink: 0;
+      height: fit-content;
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(220, 200, 190, 0.2);
+      letter-spacing: -0.3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Search Bar with glowing focus */
+    .search-wrapper {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 12px 16px 12px 42px;
+      background: rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(220, 200, 190, 0.4);
+      border-radius: 12px;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    #searchInput:focus {
+      background: rgba(255, 255, 255, 0.6);
+      border-color: var(--primary);
+      box-shadow: 0 0 20px rgba(217, 119, 6, 0.12);
+    }
+
+    .search-wrapper::before {
+      content: '🔍';
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      opacity: 0.5;
+    }
+
+    /* Table styling */
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(220, 200, 190, 0.3);
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    thead {
+      background: rgba(255, 255, 255, 0.3);
+      border-bottom: 1px solid rgba(220, 200, 190, 0.3);
+    }
+
+    thead th {
+      padding: 16px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.8px;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(220, 200, 190, 0.15);
+      transition: var(--transition-smooth);
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    tbody td {
+      padding: 16px;
+      color: var(--text-main);
+      vertical-align: middle;
+    }
+
+    tbody tr.editing {
+      background: rgba(217, 119, 6, 0.05);
+      border-bottom: 1px solid rgba(217, 119, 6, 0.2);
+    }
+
+    /* Status Glow Badges */
+    .status-active {
+      display: inline-block;
+      background: rgba(21, 128, 61, 0.08);
+      border: 1px solid rgba(21, 128, 61, 0.25);
+      color: var(--success);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(21, 128, 61, 0.1);
+    }
+
+    .status-inactive {
+      display: inline-block;
+      background: rgba(185, 28, 28, 0.08);
+      border: 1px solid rgba(185, 28, 28, 0.25);
+      color: var(--error);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(185, 28, 28, 0.1);
+    }
+
+    /* Inputs in table edit mode */
+    td input.edit-input,
+    td select.edit-input {
+      width: 100%;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+      box-shadow: 0 0 10px rgba(217, 119, 6, 0.1);
+    }
+
+    td select.edit-input option {
+      background: #fdfbf7;
+      color: var(--text-main);
+    }
+
+    /* Action Buttons */
+    .btn {
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: var(--transition-smooth);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-edit {
+      background: rgba(217, 119, 6, 0.08);
+      color: var(--primary);
+      border-color: rgba(217, 119, 6, 0.18);
+      margin-right: 6px;
+    }
+
+    .btn-edit:hover {
+      background: rgba(217, 119, 6, 0.15);
+      border-color: rgba(217, 119, 6, 0.35);
+      box-shadow: 0 0 12px rgba(217, 119, 6, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .btn-delete {
+      background: rgba(185, 28, 28, 0.08);
+      color: var(--error);
+      border-color: rgba(185, 28, 28, 0.18);
+    }
+
+    .btn-delete:hover {
+      background: rgba(185, 28, 28, 0.15);
+      border-color: rgba(185, 28, 28, 0.35);
+      box-shadow: 0 0 12px rgba(185, 28, 28, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .btn-save {
+      background: rgba(21, 128, 61, 0.08);
+      color: var(--success);
+      border-color: rgba(21, 128, 61, 0.2);
+      margin-right: 6px;
+    }
+
+    .btn-save:hover {
+      background: rgba(21, 128, 61, 0.15);
+      border-color: rgba(21, 128, 61, 0.4);
+      box-shadow: 0 0 12px rgba(21, 128, 61, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .btn-cancel {
+      background: rgba(0, 0, 0, 0.03);
+      color: var(--text-muted);
+      border-color: rgba(0, 0, 0, 0.06);
+      margin-right: 6px;
+    }
+
+    .btn-cancel:hover {
+      background: rgba(0, 0, 0, 0.08);
+      color: var(--text-main);
+      transform: translateY(-1px);
+    }
+
+    /* Form Fields styling */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 11px 14px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(220, 200, 190, 0.4);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+      transition: var(--transition-smooth);
+    }
+
+    .form-group select option {
+      background: #fdfbf7;
+      color: var(--text-main);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      background: rgba(255, 255, 255, 0.65);
+      border-color: var(--primary);
+      box-shadow: 0 0 15px rgba(217, 119, 6, 0.15);
+    }
+
+    /* submit button with glow and dynamic scaling */
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent-orange) 100%);
+      color: #fff;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      box-shadow: 0 4px 15px rgba(217, 119, 6, 0.25);
+      margin-top: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(217, 119, 6, 0.4);
+      background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+    }
+
+    .btn-submit:active {
+      transform: translateY(0);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 992px) {
+      .page-layout {
+        flex-direction: column;
+      }
+      .right-panel {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Orbs -->
+  <div class="bg-glow-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="dashboard-container">
+    <header>
+      <h1>Admin Dashboard &mdash; User Management</h1>
+      <div class="system-status">
+        <span class="status-dot"></span>
+        <span class="status-text">System Live</span>
+      </div>
+    </header>
+
+    <div class="page-layout">
+      <!-- LEFT: User List -->
+      <div class="left-panel">
+        <div class="panel-title">User Directory</div>
+
+        <div class="search-wrapper">
+          <input type="text" id="searchInput" placeholder="Search by Name or Email..." oninput="filterUsers()" autocomplete="off" />
+        </div>
+
+        <div class="table-wrapper">
+          <table id="userTable">
+            <thead>
+              <tr>
+                <th>Full Name</th>
+                <th>Email Address</th>
+                <th>Phone Number</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody">
+              <tr data-id="1">
+                <td class="td-name">Alice Johnson</td>
+                <td class="td-email">alice.johnson@example.com</td>
+                <td class="td-phone">+1-555-0101</td>
+                <td class="td-role">Admin</td>
+                <td class="td-status"><span class="status-active">Active</span></td>
+                <td class="td-actions">
+                  <button class="btn btn-edit" onclick="editRow(this)">Edit</button>
+                  <button class="btn btn-delete" onclick="deleteRow(this)">Delete</button>
+                </td>
+              </tr>
+              <tr data-id="2">
+                <td class="td-name">Bob Smith</td>
+                <td class="td-email">bob.smith@example.com</td>
+                <td class="td-phone">+1-555-0102</td>
+                <td class="td-role">User</td>
+                <td class="td-status"><span class="status-active">Active</span></td>
+                <td class="td-actions">
+                  <button class="btn btn-edit" onclick="editRow(this)">Edit</button>
+                  <button class="btn btn-delete" onclick="deleteRow(this)">Delete</button>
+                </td>
+              </tr>
+              <tr data-id="3">
+                <td class="td-name">Carol White</td>
+                <td class="td-email">carol.white@example.com</td>
+                <td class="td-phone">+1-555-0103</td>
+                <td class="td-role">User</td>
+                <td class="td-status"><span class="status-inactive">Inactive</span></td>
+                <td class="td-actions">
+                  <button class="btn btn-edit" onclick="editRow(this)">Edit</button>
+                  <button class="btn btn-delete" onclick="deleteRow(this)">Delete</button>
+                </td>
+              </tr>
+              <tr data-id="4">
+                <td class="td-name">David Lee</td>
+                <td class="td-email">david.lee@example.com</td>
+                <td class="td-phone">+1-555-0104</td>
+                <td class="td-role">Admin</td>
+                <td class="td-status"><span class="status-active">Active</span></td>
+                <td class="td-actions">
+                  <button class="btn btn-edit" onclick="editRow(this)">Edit</button>
+                  <button class="btn btn-delete" onclick="deleteRow(this)">Delete</button>
+                </td>
+              </tr>
+              <tr data-id="5">
+                <td class="td-name">Eva Martinez</td>
+                <td class="td-email">eva.martinez@example.com</td>
+                <td class="td-phone">+1-555-0105</td>
+                <td class="td-role">User</td>
+                <td class="td-status"><span class="status-inactive">Inactive</span></td>
+                <td class="td-actions">
+                  <button class="btn btn-edit" onclick="editRow(this)">Edit</button>
+                  <button class="btn btn-delete" onclick="deleteRow(this)">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div id="noResults" style="display:none;">No users found.</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Add User Form -->
+      <div class="right-panel">
+        <div class="panel-title">Add New User</div>
+
+        <form id="addUserForm" onsubmit="addUser(event)">
+          <div class="form-group">
+            <label for="addFullName">Full Name</label>
+            <input type="text" id="addFullName" placeholder="Enter full name" required autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="addEmail">Email Address</label>
+            <input type="email" id="addEmail" placeholder="Enter email address" required autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="addPhone">Phone Number</label>
+            <input type="tel" id="addPhone" placeholder="Enter phone number" required autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="addRole">Role</label>
+            <select id="addRole" required>
+              <option value="">Select role</option>
+              <option value="Admin">Admin</option>
+              <option value="User">User</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="addStatus">Status</label>
+            <select id="addStatus" required>
+              <option value="">Select status</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-submit">Add User</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var nextId = 6;
+
+    /* ── Mouse move parallax for background orbs ── */
+    document.addEventListener('mousemove', function(e) {
+      var x = (window.innerWidth / 2 - e.clientX) / 30;
+      var y = (window.innerHeight / 2 - e.clientY) / 30;
+      var orbsContainer = document.querySelector('.bg-glow-orbs');
+      if (orbsContainer) {
+        orbsContainer.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+      }
+    });
+
+    /* ── Search ── */
+    function filterUsers() {
+      var query = document.getElementById('searchInput').value.toLowerCase();
+      var rows = document.querySelectorAll('#userTableBody tr');
+      var visible = 0;
+
+      rows.forEach(function(row) {
+        var name  = row.querySelector('.td-name').textContent.toLowerCase();
+        var email = row.querySelector('.td-email').textContent.toLowerCase();
+        if (name.indexOf(query) !== -1 || email.indexOf(query) !== -1) {
+          row.style.display = '';
+          visible++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    /* ── Delete ── */
+    function deleteRow(btn) {
+      var row = btn.closest('tr');
+      row.parentNode.removeChild(row);
+      filterUsers(); // refresh no-results message
+    }
+
+    /* ── Edit (inline) ── */
+    function editRow(btn) {
+      var row = btn.closest('tr');
+      row.classList.add('editing');
+
+      var name   = row.querySelector('.td-name').textContent;
+      var email  = row.querySelector('.td-email').textContent;
+      var phone  = row.querySelector('.td-phone').textContent;
+      var role   = row.querySelector('.td-role').textContent;
+      var status = row.querySelector('.td-status span').textContent;
+
+      row.querySelector('.td-name').innerHTML  = '<input class="edit-input" value="' + esc(name) + '" />';
+      row.querySelector('.td-email').innerHTML = '<input class="edit-input" type="email" value="' + esc(email) + '" />';
+      row.querySelector('.td-phone').innerHTML = '<input class="edit-input" value="' + esc(phone) + '" />';
+
+      row.querySelector('.td-role').innerHTML =
+        '<select class="edit-input">' +
+          '<option' + (role === 'Admin' ? ' selected' : '') + '>Admin</option>' +
+          '<option' + (role === 'User'  ? ' selected' : '') + '>User</option>'  +
+        '</select>';
+
+      row.querySelector('.td-status').innerHTML =
+        '<select class="edit-input">' +
+          '<option' + (status === 'Active'   ? ' selected' : '') + '>Active</option>'   +
+          '<option' + (status === 'Inactive' ? ' selected' : '') + '>Inactive</option>' +
+        '</select>';
+
+      row.querySelector('.td-actions').innerHTML =
+        '<button class="btn btn-save"   onclick="saveRow(this)">Save</button>' +
+        '<button class="btn btn-cancel" onclick="cancelEdit(this, \'' +
+          esc(name) + '\',\'' + esc(email) + '\',\'' + esc(phone) + '\',\'' + role + '\',\'' + status +
+        '\')">Cancel</button>';
+    }
+
+    /* ── Save inline edit ── */
+    function saveRow(btn) {
+      var row = btn.closest('tr');
+
+      var name   = row.querySelector('.td-name input').value;
+      var email  = row.querySelector('.td-email input').value;
+      var phone  = row.querySelector('.td-phone input').value;
+      var role   = row.querySelector('.td-role select').value;
+      var status = row.querySelector('.td-status select').value;
+
+      row.querySelector('.td-name').textContent  = name;
+      row.querySelector('.td-email').textContent = email;
+      row.querySelector('.td-phone').textContent = phone;
+      row.querySelector('.td-role').textContent  = role;
+
+      var cls = status === 'Active' ? 'status-active' : 'status-inactive';
+      row.querySelector('.td-status').innerHTML = '<span class="' + cls + '">' + status + '</span>';
+
+      row.querySelector('.td-actions').innerHTML =
+        '<button class="btn btn-edit"   onclick="editRow(this)">Edit</button>' +
+        '<button class="btn btn-delete" onclick="deleteRow(this)">Delete</button>';
+
+      row.classList.remove('editing');
+    }
+
+    /* ── Cancel inline edit ── */
+    function cancelEdit(btn, name, email, phone, role, status) {
+      var row = btn.closest('tr');
+
+      row.querySelector('.td-name').textContent  = name;
+      row.querySelector('.td-email').textContent = email;
+      row.querySelector('.td-phone').textContent = phone;
+      row.querySelector('.td-role').textContent  = role;
+
+      var cls = status === 'Active' ? 'status-active' : 'status-inactive';
+      row.querySelector('.td-status').innerHTML = '<span class="' + cls + '">' + status + '</span>';
+
+      row.querySelector('.td-actions').innerHTML =
+        '<button class="btn btn-edit"   onclick="editRow(this)">Edit</button>' +
+        '<button class="btn btn-delete" onclick="deleteRow(this)">Delete</button>';
+
+      row.classList.remove('editing');
+    }
+
+    /* ── Add User ── */
+    function addUser(e) {
+      e.preventDefault();
+
+      var name   = document.getElementById('addFullName').value;
+      var email  = document.getElementById('addEmail').value;
+      var phone  = document.getElementById('addPhone').value;
+      var role   = document.getElementById('addRole').value;
+      var status = document.getElementById('addStatus').value;
+
+      var cls = status === 'Active' ? 'status-active' : 'status-inactive';
+
+      var tbody = document.getElementById('userTableBody');
+      var tr = document.createElement('tr');
+      tr.setAttribute('data-id', nextId++);
+      tr.innerHTML =
+        '<td class="td-name">'   + esc(name)  + '</td>' +
+        '<td class="td-email">'  + esc(email) + '</td>' +
+        '<td class="td-phone">'  + esc(phone) + '</td>' +
+        '<td class="td-role">'   + esc(role)  + '</td>' +
+        '<td class="td-status"><span class="' + cls + '">' + status + '</span></td>' +
+        '<td class="td-actions">' +
+          '<button class="btn btn-edit"   onclick="editRow(this)">Edit</button>' +
+          '<button class="btn btn-delete" onclick="deleteRow(this)">Delete</button>' +
+        '</td>';
+
+      tbody.appendChild(tr);
+      document.getElementById('addUserForm').reset();
+      filterUsers();
+    }
+
+    /* ── Escape helper ── */
+    function esc(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+  </script>
+
+</body>
+</html>
+

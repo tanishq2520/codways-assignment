@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - Login</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background: #fff;
+      padding: 36px 32px;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 380px;
+    }
+
+    h2 {
+      margin-bottom: 6px;
+      font-size: 22px;
+      color: #111;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .label-row label { margin-bottom: 0; }
+
+    input[type="email"],
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus { border-color: #4f46e5; }
+
+    .field { margin-bottom: 16px; }
+
+    .pw-wrap { position: relative; }
+
+    .pw-wrap input { padding-right: 40px; }
+
+    .toggle-pw {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .error-msg {
+      display: none;
+      font-size: 12px;
+      color: #e00;
+      margin-top: 4px;
+    }
+
+    .field.error input { border-color: #e00; }
+    .field.error .error-msg { display: block; }
+
+    button.btn {
+      width: 100%;
+      padding: 11px;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    button.btn:hover { background: #4338ca; }
+    button.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .link {
+      font-size: 13px;
+      color: #4f46e5;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .link:hover { text-decoration: underline; }
+
+    .center-text {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 13px;
+      color: #555;
+    }
+
+    .hidden { display: none; }
+
+    .success-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 6px;
+      padding: 14px;
+      font-size: 13px;
+      color: #166534;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+ 
+  <div class="card" id="loginView">
+    <h2>Admin Login</h2>
+    <p class="subtitle">Sign in to your dashboard account</p>
+
+    <form id="loginForm" novalidate>
+
+      <div class="field" id="emailField">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="admin@example.com" />
+        <span class="error-msg">Please enter a valid email.</span>
+      </div>
+
+      <div class="field" id="passwordField">
+        <div class="label-row">
+          <label for="password">Password</label>
+          <a class="link" onclick="showForgot()">Forgot password?</a>
+        </div>
+        <div class="pw-wrap">
+          <input type="password" id="password" placeholder="Enter your password" />
+          <button type="button" class="toggle-pw" id="togglePw" onclick="togglePassword()">Show</button>
+        </div>
+        <span class="error-msg">Password must be at least 6 characters.</span>
+      </div>
+
+      <button type="submit" class="btn" id="loginBtn">Sign In</button>
+    </form>
+  </div>
+
+  <div class="card hidden" id="forgotView">
+    <h2>Forgot Password?</h2>
+    <p class="subtitle">Enter your email to receive a reset link.</p>
+
+    <div class="success-box hidden" id="successMsg">
+      Reset link sent to <strong id="sentEmail"></strong>. Check your inbox.
+    </div>
+
+    <form id="forgotForm" novalidate>
+
+      <div class="field" id="fpEmailField">
+        <label for="fpEmail">Email Address</label>
+        <input type="email" id="fpEmail" placeholder="admin@example.com" />
+        <span class="error-msg">Please enter a valid email.</span>
+      </div>
+
+      <button type="submit" class="btn" id="sendBtn">Send Reset Link</button>
+    </form>
+
+    <div class="center-text">
+      <a class="link" onclick="showLogin()">&#8592; Back to Login</a>
+    </div>
+  </div>
+
+  <script>
+    function showForgot() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('forgotView').classList.remove('hidden');
+    }
+
+    function showLogin() {
+      document.getElementById('forgotView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    function togglePassword() {
+      const input = document.getElementById('password');
+      const btn = document.getElementById('togglePw');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function isValidEmail(val) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+    }
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const emailVal = document.getElementById('email').value;
+      const passVal  = document.getElementById('password').value;
+      const emailF   = document.getElementById('emailField');
+      const passF    = document.getElementById('passwordField');
+      let ok = true;
+
+      emailF.classList.toggle('error', !isValidEmail(emailVal));
+      passF.classList.toggle('error', passVal.length < 6);
+
+      if (!isValidEmail(emailVal) || passVal.length < 6) return;
+
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+        alert('Login successful! (Demo)');
+      }, 1500);
+    });
+
+    document.getElementById('forgotForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const val = document.getElementById('fpEmail').value;
+      const field = document.getElementById('fpEmailField');
+
+      if (!isValidEmail(val)) {
+        field.classList.add('error');
+        return;
+      }
+      field.classList.remove('error');
+
+      const btn = document.getElementById('sendBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      setTimeout(() => {
+        document.getElementById('sentEmail').textContent = val;
+        document.getElementById('successMsg').classList.remove('hidden');
+        document.getElementById('forgotForm').classList.add('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Send Reset Link';
+      }, 1500);
+    });
+  </script>
+
+</body>
+</html>
